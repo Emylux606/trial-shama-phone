@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Shop — Luxury Bby</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo"><span class="logo-icon">◆</span><span>Luxury<em>Bby</em></span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="shop.html" class="active">Shop</a></li>
+      <li><a href="repairs.html">Repairs</a></li>
+      <li><a href="track.html">Track Repair</a></li>
+      <li><a href="loyalty.html">Loyalty</a></li>
+    </ul>
+    <a href="shop.html" class="btn-nav">Order Now</a>
+    <button class="burger" id="burger">☰</button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Home</a><a href="shop.html">Shop</a>
+    <a href="repairs.html">Repairs</a><a href="track.html">Track Repair</a>
+    <a href="loyalty.html">Loyalty</a>
+  </div>
+</nav>
+
+<!-- Cart Drawer -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header">
+    <h3>🛒 Your Cart</h3>
+    <button class="cart-close" onclick="closeCart()">×</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-footer">
+    <div class="cart-total"><span>Total</span><span id="cartTotal">₦0</span></div>
+    <button class="btn-primary" style="width:100%;font-size:1rem;padding:0.9rem" onclick="checkout()">Checkout & Pre-order</button>
+  </div>
+</div>
+
+<button class="cart-btn" onclick="openCart()" style="display:none">
+  🛒 <span class="cart-count">0</span>
+</button>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="section-label">Online Store</div>
+    <h1>Shop <span style="color:var(--gold)">Accessories</span></h1>
+    <p>Browse our full inventory and pre-order online. Reserve your items and pick up in store — hassle free.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top:2rem">
+  <div class="container">
+
+    <!-- Controls -->
+    <div class="shop-controls">
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="text" id="searchInput" placeholder="Search products..." oninput="filterProducts()">
+      </div>
+      <div style="color:var(--muted);font-size:0.88rem" id="resultCount">Showing all 20 products</div>
+    </div>
+
+    <div class="shop-layout">
+      <!-- Filter Panel -->
+      <div class="filter-panel">
+        <h3>Filter</h3>
+        <div class="filter-group">
+          <label>Category</label>
+          <div class="filter-options" id="catFilters">
+            <button class="filter-btn active" onclick="setCat('')" data-cat="">All</button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <label>Availability</label>
+          <div class="filter-options">
+            <button class="filter-btn active" id="avail-all" onclick="setAvail('')">All Items</button>
+            <button class="filter-btn" id="avail-in" onclick="setAvail('in')">✅ In Stock</button>
+            <button class="filter-btn" id="avail-low" onclick="setAvail('low')">⚠️ Low Stock</button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <label>Sort By</label>
+          <div class="filter-options">
+            <button class="filter-btn active" onclick="setSort('default')">Default</button>
+            <button class="filter-btn" onclick="setSort('price-asc')">Price: Low → High</button>
+            <button class="filter-btn" onclick="setSort('price-desc')">Price: High → Low</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Products -->
+      <div>
+        <div class="products-grid" id="productGrid"></div>
+        <div id="noResults" style="display:none;text-align:center;padding:3rem;color:var(--muted)">
+          😕 No products match your search. Try a different keyword or filter.
+        </div>
+      </div>
+    </div>
+
+    <!-- Pre-order Banner -->
+    <div style="margin-top:3rem;background:var(--card);border:1px solid var(--border2);border-radius:var(--radius);padding:2rem;display:flex;gap:2rem;align-items:center;flex-wrap:wrap">
+      <div style="font-size:2.5rem">📦</div>
+      <div style="flex:1">
+        <h3 style="margin-bottom:0.3rem">Don't See What You Need?</h3>
+        <p style="color:var(--muted);font-size:0.9rem">We can source specific accessories for you. Place a special pre-order request and we'll notify you when it's ready.</p>
+      </div>
+      <button class="btn-outline" onclick="openPreorder()">Request Item</button>
+    </div>
+  </div>
+</section>
+
+<!-- Pre-order Modal -->
+<div id="preorderModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1rem" onclick="closePreorder(event)">
+  <div style="background:var(--dark);border:1px solid var(--border2);border-radius:var(--radius);padding:2rem;max-width:480px;width:100%;position:relative" onclick="event.stopPropagation()">
+    <button onclick="closePreorder()" style="position:absolute;top:1rem;right:1rem;background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer">×</button>
+    <div class="section-label">Special Pre-order</div>
+    <h3 style="margin-bottom:1.5rem">Request an Item</h3>
+    <div class="form-group">
+      <label>Your Name</label>
+      <input type="text" id="po-name" placeholder="e.g. Emeka Johnson">
+    </div>
+    <div class="form-group">
+      <label>Phone Number</label>
+      <input type="tel" id="po-phone" placeholder="e.g. 08012345678">
+    </div>
+    <div class="form-group">
+      <label>Item Description</label>
+      <textarea id="po-item" placeholder="Describe what you're looking for — brand, model, specs, color..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Budget (₦)</label>
+      <input type="text" id="po-budget" placeholder="e.g. 5,000">
+    </div>
+    <button class="btn-primary" style="width:100%" onclick="submitPreorder()">Submit Pre-order Request</button>
+  </div>
+</div>
+
+<!-- Checkout Modal -->
+<div id="checkoutModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:center;justify-content:center;padding:1rem">
+  <div style="background:var(--dark);border:1px solid var(--border2);border-radius:var(--radius);padding:2rem;max-width:480px;width:100%">
+    <div class="section-label">Checkout</div>
+    <h3 style="margin-bottom:1.5rem">Complete Your Pre-order</h3>
+    <div id="checkoutSummary" style="background:var(--card);border-radius:10px;padding:1rem;margin-bottom:1.5rem;font-size:0.88rem;color:var(--muted)"></div>
+    <div class="form-group">
+      <label>Your Name</label>
+      <input type="text" id="co-name" placeholder="Full name">
+    </div>
+    <div class="form-group">
+      <label>Phone Number</label>
+      <input type="tel" id="co-phone" placeholder="08012345678">
+    </div>
+    <div class="form-group">
+      <label>Pickup Time Preference</label>
+      <select id="co-pickup">
+        <option>Today — Anytime</option>
+        <option>Today — Morning (9am–12pm)</option>
+        <option>Today — Afternoon (12pm–4pm)</option>
+        <option>Today — Evening (4pm–7pm)</option>
+        <option>Tomorrow — Morning</option>
+        <option>Tomorrow — Afternoon</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap">
+      <button class="btn-ghost" style="flex:1" onclick="closeCheckout()">Cancel</button>
+      <button class="btn-primary" style="flex:2" onclick="confirmOrder()">Confirm Pre-order</button>
+    </div>
+  </div>
+</div>
+
+<!-- Success Modal -->
+<div id="successModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:10000;align-items:center;justify-content:center;padding:1rem">
+  <div style="background:var(--dark);border:1px solid rgba(0,212,170,0.3);border-radius:var(--radius);padding:2.5rem;max-width:420px;width:100%;text-align:center">
+    <div style="font-size:3.5rem;margin-bottom:1rem">🎉</div>
+    <h3 style="margin-bottom:0.6rem">Pre-order Confirmed!</h3>
+    <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1rem">Your order has been reserved. <strong id="successRef" style="color:var(--gold)"></strong></p>
+    <p style="color:var(--muted);font-size:0.88rem;margin-bottom:1.5rem">Show this reference at the store to pick up your items. You'll also receive an SMS confirmation.</p>
+    <button class="btn-primary" onclick="closeSuccess()" style="width:100%">Back to Shop</button>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo"><span class="logo-icon">◆</span><span>Luxury<em>Bby</em></span></div>
+        <p>Nigeria's most trusted phone repair and accessories store.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <a href="shop.html">Shop Accessories</a>
+        <a href="repairs.html">Book a Repair</a>
+        <a href="track.html">Track My Repair</a>
+        <a href="loyalty.html">Loyalty Program</a>
+      </div>
+      <div class="footer-links">
+        <h4>Categories</h4>
+        <a href="#">Chargers & Cables</a>
+        <a href="#">Cases & Pouches</a>
+        <a href="#">Audio Accessories</a>
+        <a href="#">Memory & Storage</a>
+      </div>
+      <div class="footer-contact">
+        <h4>Contact</h4>
+        <p>📍 [Store Address]</p>
+        <p>📞 [Phone Number]</p>
+        <p>🕐 Mon–Sat: 9am – 7pm</p>
+      </div>
+    </div>
+    <div class="footer-bottom"><p>© 2025 Luxury Bby. Built by Eyo Emmanuel Effiong.</p></div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+let currentCat = '';
+let currentAvail = '';
+let currentSort = 'default';
+
+// Build category filters
+const cats = [...new Set(PRODUCTS.map(p => p.cat))];
+const catContainer = document.getElementById('catFilters');
+cats.forEach(c => {
+  const btn = document.createElement('button');
+  btn.className = 'filter-btn';
+  btn.dataset.cat = c;
+  btn.textContent = c;
+  btn.onclick = () => setCat(c);
+  catContainer.appendChild(btn);
+});
+
+function setCat(cat) {
+  currentCat = cat;
+  document.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+  filterProducts();
+}
+function setAvail(avail) {
+  currentAvail = avail;
+  document.querySelectorAll('[id^="avail-"]').forEach(b => b.classList.remove('active'));
+  document.getElementById('avail-' + (avail || 'all'))?.classList.add('active');
+  filterProducts();
+}
+function setSort(sort) {
+  currentSort = sort;
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    if (b.textContent.includes('Low') || b.textContent.includes('High') || b.textContent === 'Default')
+      b.classList.remove('active');
+  });
+  event.target.classList.add('active');
+  filterProducts();
+}
+
+function filterProducts() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  let filtered = PRODUCTS.filter(p => {
+    const matchQ = p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q);
+    const matchCat = !currentCat || p.cat === currentCat;
+    const matchAvail = !currentAvail || p.stock === currentAvail;
+    return matchQ && matchCat && matchAvail;
+  });
+  if (currentSort === 'price-asc') filtered.sort((a,b) => a.price - b.price);
+  if (currentSort === 'price-desc') filtered.sort((a,b) => b.price - a.price);
+
+  const grid = document.getElementById('productGrid');
+  const noRes = document.getElementById('noResults');
+  document.getElementById('resultCount').textContent = `Showing ${filtered.length} product${filtered.length !== 1 ? 's' : ''}`;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = ''; noRes.style.display = 'block';
+  } else {
+    noRes.style.display = 'none';
+    grid.innerHTML = filtered.map(p => productCard(p)).join('');
+  }
+}
+
+function openPreorder() {
+  document.getElementById('preorderModal').style.display = 'flex';
+}
+function closePreorder(e) {
+  if (!e || e.target === document.getElementById('preorderModal'))
+    document.getElementById('preorderModal').style.display = 'none';
+}
+function submitPreorder() {
+  const name = document.getElementById('po-name').value;
+  const phone = document.getElementById('po-phone').value;
+  const item = document.getElementById('po-item').value;
+  if (!name || !phone || !item) { showToast('⚠️ Please fill all fields', 'error'); return; }
+  document.getElementById('preorderModal').style.display = 'none';
+  showToast('✅ Pre-order request submitted! We\'ll contact you shortly.');
+}
+
+function checkout() {
+  if (cart.length === 0) return;
+  closeCart();
+  const summary = cart.map(i => `${i.name} x${i.qty} — ₦${(i.price*i.qty).toLocaleString()}`).join('\n');
+  const total = cart.reduce((s,i) => s + i.price*i.qty, 0);
+  document.getElementById('checkoutSummary').innerHTML =
+    cart.map(i => `<div style="display:flex;justify-content:space-between;padding:0.3rem 0;border-bottom:1px solid var(--border)"><span>${i.emoji} ${i.name} ×${i.qty}</span><span style="color:var(--gold)">₦${(i.price*i.qty).toLocaleString()}</span></div>`).join('') +
+    `<div style="display:flex;justify-content:space-between;padding:0.5rem 0;font-weight:700;color:var(--white)"><span>Total</span><span style="color:var(--gold)">₦${total.toLocaleString()}</span></div>`;
+  document.getElementById('checkoutModal').style.display = 'flex';
+}
+function closeCheckout() { document.getElementById('checkoutModal').style.display = 'none'; }
+function confirmOrder() {
+  const name = document.getElementById('co-name').value;
+  const phone = document.getElementById('co-phone').value;
+  if (!name || !phone) { showToast('⚠️ Please enter your name and phone', 'error'); return; }
+  const ref = 'LB-ORD-' + Math.floor(Math.random() * 9000 + 1000);
+  // Award loyalty points
+  const total = cart.reduce((s,i) => s + i.price*i.qty, 0);
+  addLoyaltyPoints(total, 'Purchase');
+  cart = []; saveCart(); updateCartUI();
+  closeCheckout();
+  document.getElementById('successRef').textContent = 'Order Ref: ' + ref;
+  document.getElementById('successModal').style.display = 'flex';
+}
+function closeSuccess() {
+  document.getElementById('successModal').style.display = 'none';
+  filterProducts();
+}
+
+// Init
+filterProducts();
+</script>
+</body>
+</html>

@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Loyalty Program — Luxury Bby</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.earn-grid {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:1.2rem; margin-top:1.5rem;
+}
+.earn-card {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:var(--radius); padding:1.5rem; text-align:center;
+  transition:all 0.3s;
+}
+.earn-card:hover { border-color:rgba(245,200,66,0.3); transform:translateY(-3px); }
+.earn-icon { font-size:2rem; margin-bottom:0.7rem; }
+.earn-card h4 { font-size:0.95rem; margin-bottom:0.3rem; }
+.earn-pts { color:var(--gold); font-weight:800; font-size:1.2rem; font-family:'Syne',sans-serif; }
+.earn-desc { color:var(--muted); font-size:0.8rem; margin-top:0.3rem; }
+.history-item {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:0.8rem 0; border-bottom:1px solid var(--border);
+  font-size:0.88rem;
+}
+.history-pts { font-weight:700; }
+.pts-earn { color:var(--teal); }
+.pts-spend { color:var(--accent); }
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo"><span class="logo-icon">◆</span><span>Luxury<em>Bby</em></span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="shop.html">Shop</a></li>
+      <li><a href="repairs.html">Repairs</a></li>
+      <li><a href="track.html">Track Repair</a></li>
+      <li><a href="loyalty.html" class="active">Loyalty</a></li>
+    </ul>
+    <a href="shop.html" class="btn-nav">Order Now</a>
+    <button class="burger" id="burger">☰</button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Home</a><a href="shop.html">Shop</a>
+    <a href="repairs.html">Repairs</a><a href="track.html">Track Repair</a>
+    <a href="loyalty.html">Loyalty</a>
+  </div>
+</nav>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="section-label">Loyalty & Rewards</div>
+    <h1>Shop More, <span style="color:var(--gold)">Earn More.</span></h1>
+    <p>Every naira you spend earns you points. Redeem for discounts, free accessories, and exclusive perks.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top:2rem">
+  <div class="container">
+
+    <!-- Join / Profile Card -->
+    <div id="guestView">
+      <div style="max-width:560px;margin:0 auto 3rem;background:linear-gradient(135deg,var(--card),#1a1600);border:1px solid rgba(245,200,66,0.3);border-radius:20px;padding:2.5rem;text-align:center;box-shadow:var(--shadow-gold)">
+        <div style="font-size:3rem;margin-bottom:1rem">⭐</div>
+        <h3 style="margin-bottom:0.6rem">Join the Loyalty Club</h3>
+        <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1.5rem">Register to start earning points on every purchase and repair. It's completely free!</p>
+        <div class="form-group" style="text-align:left;max-width:320px;margin:0 auto 1rem">
+          <label>Your Name</label>
+          <input type="text" id="reg-name" placeholder="e.g. Chioma Adeyemi">
+        </div>
+        <div class="form-group" style="text-align:left;max-width:320px;margin:0 auto 1rem">
+          <label>Phone Number</label>
+          <input type="tel" id="reg-phone" placeholder="08012345678">
+        </div>
+        <button class="btn-primary" style="width:100%;max-width:320px;font-size:1rem;padding:0.9rem" onclick="registerLoyalty()">
+          🎁 Join — It's Free!
+        </button>
+        <div style="margin-top:1rem;font-size:0.82rem;color:var(--muted)">
+          Already a member? <span style="color:var(--gold);cursor:pointer" onclick="showLogin()">Sign in here</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sign In view -->
+    <div id="loginView" style="display:none;max-width:400px;margin:0 auto 3rem;background:var(--card);border:1px solid var(--border2);border-radius:20px;padding:2rem;text-align:center">
+      <h3 style="margin-bottom:1.5rem">Welcome Back</h3>
+      <div class="form-group" style="text-align:left">
+        <label>Phone Number</label>
+        <input type="tel" id="login-phone" placeholder="08012345678">
+      </div>
+      <button class="btn-primary" style="width:100%" onclick="loginLoyalty()">View My Points</button>
+      <div style="margin-top:1rem;font-size:0.82rem;color:var(--muted)">
+        New here? <span style="color:var(--gold);cursor:pointer" onclick="showRegister()">Register free</span>
+      </div>
+    </div>
+
+    <!-- Member Dashboard -->
+    <div id="memberView" style="display:none">
+      <!-- Points Card -->
+      <div class="loyalty-hero-card">
+        <div style="font-size:0.85rem;color:var(--muted);margin-bottom:0.3rem">Welcome back,</div>
+        <div style="font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;margin-bottom:1rem" id="memberName">Chioma</div>
+        <div class="points-display" id="memberPoints">0</div>
+        <div class="points-label">Total Points Earned</div>
+        <div class="tier-badge" id="tierBadge">🥉 Bronze Member</div>
+        <div style="margin-top:1.5rem;display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+          <button class="btn-primary" onclick="showRedeemModal()">🎁 Redeem Points</button>
+          <button class="btn-ghost" onclick="logoutLoyalty()">Sign Out</button>
+        </div>
+      </div>
+
+      <!-- How to Earn -->
+      <div style="margin-top:3rem">
+        <div class="section-label">How to Earn</div>
+        <h2 class="section-title" style="margin-bottom:0.5rem">Earn Points <span>Everywhere</span></h2>
+        <div class="earn-grid">
+          <div class="earn-card">
+            <div class="earn-icon">🛒</div>
+            <h4>Every Purchase</h4>
+            <div class="earn-pts">1 pt / ₦100</div>
+            <div class="earn-desc">Shop accessories and earn points automatically</div>
+          </div>
+          <div class="earn-card">
+            <div class="earn-icon">🔧</div>
+            <h4>Repair Service</h4>
+            <div class="earn-pts">+50 pts</div>
+            <div class="earn-desc">Earn bonus points for every repair you book</div>
+          </div>
+          <div class="earn-card">
+            <div class="earn-icon">👥</div>
+            <h4>Refer a Friend</h4>
+            <div class="earn-pts">+200 pts</div>
+            <div class="earn-desc">Each friend who shops earns you 200 points</div>
+          </div>
+          <div class="earn-card">
+            <div class="earn-icon">⭐</div>
+            <h4>Leave a Review</h4>
+            <div class="earn-pts">+100 pts</div>
+            <div class="earn-desc">Write an honest review and earn points</div>
+          </div>
+          <div class="earn-card">
+            <div class="earn-icon">🎂</div>
+            <h4>Birthday Bonus</h4>
+            <div class="earn-pts">+500 pts</div>
+            <div class="earn-desc">We celebrate your birthday with a bonus!</div>
+          </div>
+          <div class="earn-card">
+            <div class="earn-icon">📱</div>
+            <h4>Follow on Social</h4>
+            <div class="earn-pts">+50 pts</div>
+            <div class="earn-desc">Follow and tag us to earn social points</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tiers -->
+      <div style="margin-top:4rem">
+        <div class="section-label">Membership Tiers</div>
+        <h2 class="section-title" style="margin-bottom:1rem">Level <span>Up Your Rewards</span></h2>
+        <div class="tiers-grid">
+          <div class="tier-card" id="tierBronze">
+            <div class="tier-icon">🥉</div>
+            <h4>Bronze</h4>
+            <div class="tier-range">0 – 1,999 pts</div>
+            <div class="tier-perks">5% discount on accessories<br>Priority repair booking<br>Birthday bonus</div>
+          </div>
+          <div class="tier-card" id="tierSilver">
+            <div class="tier-icon">🥈</div>
+            <h4>Silver</h4>
+            <div class="tier-range">2,000 – 4,999 pts</div>
+            <div class="tier-perks">10% discount on all items<br>Free screen guard with repair<br>2× referral points</div>
+          </div>
+          <div class="tier-card" id="tierGold">
+            <div class="tier-icon">🥇</div>
+            <h4>Gold</h4>
+            <div class="tier-range">5,000+ pts</div>
+            <div class="tier-perks">15% lifetime discount<br>Free diagnostic anytime<br>VIP repair priority<br>Exclusive member deals</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rewards -->
+      <div style="margin-top:4rem">
+        <div class="section-label">Redeem Rewards</div>
+        <h2 class="section-title" style="margin-bottom:0.5rem">Use Your <span>Points</span></h2>
+        <div class="rewards-grid">
+          <div class="reward-card">
+            <div class="reward-icon">💰</div>
+            <h4>₦500 Discount</h4>
+            <p>Get ₦500 off your next purchase or repair.</p>
+            <div class="reward-cost">500 points</div>
+            <button class="btn-outline-sm" style="margin-top:0.8rem" onclick="redeemPoints(500,'₦500 Discount')">Redeem</button>
+          </div>
+          <div class="reward-card">
+            <div class="reward-icon">🛡️</div>
+            <h4>Free Screen Guard</h4>
+            <p>A premium tempered glass screen protector, on us.</p>
+            <div class="reward-cost">300 points</div>
+            <button class="btn-outline-sm" style="margin-top:0.8rem" onclick="redeemPoints(300,'Free Screen Guard')">Redeem</button>
+          </div>
+          <div class="reward-card">
+            <div class="reward-icon">🔌</div>
+            <h4>Free Charging Cable</h4>
+            <p>Pick any charging cable from our collection for free.</p>
+            <div class="reward-cost">400 points</div>
+            <button class="btn-outline-sm" style="margin-top:0.8rem" onclick="redeemPoints(400,'Free Charging Cable')">Redeem</button>
+          </div>
+          <div class="reward-card">
+            <div class="reward-icon">💰</div>
+            <h4>₦1,500 Discount</h4>
+            <p>Save ₦1,500 on your next repair or big purchase.</p>
+            <div class="reward-cost">1,200 points</div>
+            <button class="btn-outline-sm" style="margin-top:0.8rem" onclick="redeemPoints(1200,'₦1,500 Discount')">Redeem</button>
+          </div>
+          <div class="reward-card">
+            <div class="reward-icon">🔋</div>
+            <h4>Free Battery Check</h4>
+            <p>Get a full battery health diagnostic for free.</p>
+            <div class="reward-cost">200 points</div>
+            <button class="btn-outline-sm" style="margin-top:0.8rem" onclick="redeemPoints(200,'Free Battery Check')">Redeem</button>
+          </div>
+          <div class="reward-card">
+            <div class="reward-icon">🎁</div>
+            <h4>Mystery Box</h4>
+            <p>A surprise accessory bundle — could be anything!</p>
+            <div class="reward-cost">800 points</div>
+            <button class="btn-outline-sm" style="margin-top:0.8rem" onclick="redeemPoints(800,'Mystery Box')">Redeem</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- History -->
+      <div style="margin-top:4rem">
+        <div class="section-label">Your Activity</div>
+        <h2 class="section-title" style="margin-bottom:1rem">Points <span>History</span></h2>
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem" id="historyContainer">
+          <div style="color:var(--muted);font-size:0.9rem;text-align:center;padding:1.5rem">No activity yet. Start shopping to earn points!</div>
+        </div>
+      </div>
+
+      <!-- Bonus points demo -->
+      <div style="margin-top:2rem;background:rgba(0,212,170,0.06);border:1px solid rgba(0,212,170,0.2);border-radius:var(--radius);padding:1.5rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap">
+        <div style="font-size:1.8rem">🎯</div>
+        <div style="flex:1">
+          <div style="font-weight:700;margin-bottom:0.3rem">Simulate earning points</div>
+          <div style="color:var(--muted);font-size:0.88rem">Demo: Click below to add activity and see your dashboard update</div>
+        </div>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap">
+          <button class="btn-outline-sm" onclick="demoEarn(150,'Purchase: Cable ×1')">+150 pts (Purchase)</button>
+          <button class="btn-outline-sm" onclick="demoEarn(50,'Repair Booking')">+50 pts (Repair)</button>
+          <button class="btn-outline-sm" onclick="demoEarn(200,'Referral Bonus')">+200 pts (Referral)</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Redeem Modal -->
+<div id="redeemModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;align-items:center;justify-content:center;padding:1rem">
+  <div style="background:var(--dark);border:1px solid rgba(245,200,66,0.3);border-radius:var(--radius);padding:2rem;max-width:400px;width:100%;text-align:center">
+    <div style="font-size:3rem;margin-bottom:1rem">🎁</div>
+    <h3 id="redeemTitle" style="margin-bottom:0.5rem">Redeem Reward</h3>
+    <p id="redeemMsg" style="color:var(--muted);font-size:0.9rem;margin-bottom:1.5rem"></p>
+    <div style="background:rgba(245,200,66,0.08);border:1px solid rgba(245,200,66,0.2);border-radius:10px;padding:1rem;margin-bottom:1.5rem;font-size:0.88rem;color:var(--muted)">
+      Show this screen at the store to claim your reward. Our staff will verify and deduct your points.
+    </div>
+    <div style="display:flex;gap:1rem">
+      <button class="btn-ghost" style="flex:1" onclick="closeRedeemModal()">Cancel</button>
+      <button class="btn-primary" style="flex:2" id="confirmRedeemBtn">✅ Confirm Redemption</button>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo"><span class="logo-icon">◆</span><span>Luxury<em>Bby</em></span></div>
+        <p>Nigeria's most trusted phone repair and accessories store.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <a href="shop.html">Shop Accessories</a>
+        <a href="repairs.html">Book a Repair</a>
+        <a href="track.html">Track My Repair</a>
+        <a href="loyalty.html">Loyalty Program</a>
+      </div>
+      <div class="footer-links">
+        <h4>Earn Points</h4>
+        <a href="shop.html">Shop Accessories</a>
+        <a href="repairs.html">Book a Repair</a>
+        <a href="#">Refer a Friend</a>
+        <a href="#">Leave a Review</a>
+      </div>
+      <div class="footer-contact">
+        <h4>Contact</h4>
+        <p>📍 [Store Address]</p>
+        <p>📞 [Phone Number]</p>
+        <p>🕐 Mon–Sat: 9am – 7pm</p>
+      </div>
+    </div>
+    <div class="footer-bottom"><p>© 2025 Luxury Bby. Built by Eyo Emmanuel Effiong.</p></div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+let pendingRedeem = null;
+
+function showRegister() {
+  document.getElementById('guestView').style.display = 'block';
+  document.getElementById('loginView').style.display = 'none';
+}
+function showLogin() {
+  document.getElementById('guestView').style.display = 'none';
+  document.getElementById('loginView').style.display = 'block';
+}
+
+function registerLoyalty() {
+  const name = document.getElementById('reg-name').value.trim();
+  const phone = document.getElementById('reg-phone').value.trim();
+  if (!name || !phone) { showToast('⚠️ Please enter name and phone'); return; }
+  const data = { name, phone, points: 250, tier:"Bronze", history:[{ date: new Date().toLocaleDateString(), reason:"Welcome Bonus", earned:250 }] };
+  saveLoyaltyData(data);
+  showMemberView(data);
+  showToast('🎉 Welcome! You\'ve earned 250 bonus points!');
+}
+
+function loginLoyalty() {
+  const data = getLoyaltyData();
+  if (data.points === 0 && !data.name) {
+    showToast('⚠️ No account found. Please register.'); showRegister(); return;
+  }
+  showMemberView(data);
+}
+
+function logoutLoyalty() {
+  document.getElementById('memberView').style.display = 'none';
+  document.getElementById('guestView').style.display = 'block';
+}
+
+function showMemberView(data) {
+  document.getElementById('guestView').style.display = 'none';
+  document.getElementById('loginView').style.display = 'none';
+  document.getElementById('memberView').style.display = 'block';
+  updateMemberUI(data);
+}
+
+function updateMemberUI(data) {
+  document.getElementById('memberName').textContent = data.name || 'Member';
+  document.getElementById('memberPoints').textContent = data.points.toLocaleString();
+  const tierEmoji = data.tier==='Gold'?'🥇':data.tier==='Silver'?'🥈':'🥉';
+  document.getElementById('tierBadge').textContent = `${tierEmoji} ${data.tier} Member`;
+
+  ['tierBronze','tierSilver','tierGold'].forEach(id => document.getElementById(id)?.classList.remove('current'));
+  if(data.tier==='Bronze') document.getElementById('tierBronze')?.classList.add('current');
+  if(data.tier==='Silver') document.getElementById('tierSilver')?.classList.add('current');
+  if(data.tier==='Gold') document.getElementById('tierGold')?.classList.add('current');
+
+  const hist = document.getElementById('historyContainer');
+  if (data.history && data.history.length) {
+    hist.innerHTML = data.history.slice(0,10).map(h => `
+      <div class="history-item">
+        <div><div style="font-weight:600">${h.reason}</div><div style="color:var(--muted);font-size:0.78rem">${h.date}</div></div>
+        <div class="history-pts pts-earn">+${h.earned} pts</div>
+      </div>
+    `).join('');
+  } else {
+    hist.innerHTML = '<div style="color:var(--muted);font-size:0.9rem;text-align:center;padding:1.5rem">No activity yet.</div>';
+  }
+}
+
+function redeemPoints(cost, reward) {
+  const data = getLoyaltyData();
+  if (data.points < cost) { showToast(`⚠️ You need ${cost} points but only have ${data.points}`); return; }
+  pendingRedeem = { cost, reward };
+  document.getElementById('redeemTitle').textContent = reward;
+  document.getElementById('redeemMsg').textContent = `This will use ${cost} of your points. You currently have ${data.points} points.`;
+  document.getElementById('redeemModal').style.display = 'flex';
+  document.getElementById('confirmRedeemBtn').onclick = confirmRedeem;
+}
+function closeRedeemModal() { document.getElementById('redeemModal').style.display = 'none'; }
+function confirmRedeem() {
+  if (!pendingRedeem) return;
+  const data = getLoyaltyData();
+  data.points -= pendingRedeem.cost;
+  data.history.unshift({ date: new Date().toLocaleDateString(), reason:`Redeemed: ${pendingRedeem.reward}`, earned: -pendingRedeem.cost });
+  saveLoyaltyData(data);
+  updateMemberUI(data);
+  closeRedeemModal();
+  showToast(`✅ ${pendingRedeem.reward} redeemed! Show this to store staff.`);
+  pendingRedeem = null;
+}
+
+function showRedeemModal() {
+  document.getElementById('redeemModal').style.display = 'flex';
+  document.getElementById('redeemTitle').textContent = 'Redeem Your Points';
+  document.getElementById('redeemMsg').textContent = 'Choose a reward from the list below and click Redeem.';
+  document.getElementById('confirmRedeemBtn').style.display = 'none';
+}
+
+function demoEarn(pts, reason) {
+  const data = getLoyaltyData();
+  data.points += pts;
+  data.history.unshift({ date: new Date().toLocaleDateString(), reason, earned: pts });
+  if (data.points >= 5000) data.tier = "Gold";
+  else if (data.points >= 2000) data.tier = "Silver";
+  saveLoyaltyData(data);
+  updateMemberUI(data);
+  showToast(`+${pts} points added! 🎉`);
+}
+
+// Auto-load if member exists
+const savedData = getLoyaltyData();
+if (savedData.name) showMemberView(savedData);
+</script>
+</body>
+</html>

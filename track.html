@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Track Your Repair — Luxury Bby</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.qr-box {
+  width: 160px; height: 160px;
+  background: white; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 1rem;
+  padding: 8px;
+}
+.qr-box canvas { width: 100% !important; height: 100% !important; }
+.update-item {
+  display: flex; gap: 1rem; align-items: flex-start;
+  padding: 0.8rem 0; border-bottom: 1px solid var(--border);
+  font-size: 0.88rem;
+}
+.update-time { color: var(--muted); min-width: 90px; font-size: 0.8rem; }
+.update-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); margin-top: 4px; flex-shrink:0; }
+.update-msg { color: var(--text); }
+.tg-banner {
+  background: linear-gradient(135deg, #0d1f30, #0a1520);
+  border: 1px solid rgba(0,136,204,0.3);
+  border-radius: var(--radius); padding: 1.5rem;
+  display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+.tg-icon { font-size: 2.5rem; }
+.tg-text h4 { color: #29b6f6; margin-bottom: 0.3rem; }
+.tg-text p { color: var(--muted); font-size: 0.88rem; }
+.tg-btn {
+  background: #0088cc; color: white; border: none;
+  padding: 0.6rem 1.4rem; border-radius: 8px;
+  font-weight: 700; font-size: 0.88rem; cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  text-decoration: none; display: inline-block;
+  transition: all 0.2s; white-space: nowrap;
+}
+.tg-btn:hover { background: #0077aa; }
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo"><span class="logo-icon">◆</span><span>Luxury<em>Bby</em></span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="shop.html">Shop</a></li>
+      <li><a href="repairs.html">Repairs</a></li>
+      <li><a href="track.html" class="active">Track Repair</a></li>
+      <li><a href="loyalty.html">Loyalty</a></li>
+    </ul>
+    <a href="shop.html" class="btn-nav">Order Now</a>
+    <button class="burger" id="burger">☰</button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Home</a><a href="shop.html">Shop</a>
+    <a href="repairs.html">Repairs</a><a href="track.html">Track Repair</a>
+    <a href="loyalty.html">Loyalty</a>
+  </div>
+</nav>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="section-label">Live Repair Tracking</div>
+    <h1>Track Your <span style="color:var(--gold)">Repair</span></h1>
+    <p>Enter your repair ID or scan the QR code we gave you to see real-time updates on your device.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top:2.5rem">
+  <div class="container">
+
+    <!-- Telegram Bot Banner -->
+    <div class="tg-banner">
+      <div class="tg-icon">✈️</div>
+      <div class="tg-text" style="flex:1">
+        <h4>Get Updates on Telegram</h4>
+        <p>Connect our Telegram bot to receive automatic push notifications when your repair status changes. No need to check manually.</p>
+      </div>
+      <a href="https://t.me/LuxuryBbyBot" class="tg-btn" target="_blank">✈️ Open Telegram Bot</a>
+    </div>
+
+    <!-- Search -->
+    <div style="text-align:center;margin-bottom:2.5rem">
+      <div style="font-family:'Syne',sans-serif;font-weight:600;font-size:1rem;margin-bottom:1rem;color:var(--muted)">Enter your Repair ID</div>
+      <div class="track-search" style="max-width:500px;margin:0 auto 0.8rem">
+        <input type="text" id="trackInput" placeholder="e.g. LB-2047 or LB-2050" oninput="this.value=this.value.toUpperCase()">
+        <button class="btn-primary" onclick="trackRepair()">Track →</button>
+      </div>
+      <div style="color:var(--muted);font-size:0.82rem">
+        💡 Try demo IDs: <span style="color:var(--gold);font-weight:600;cursor:pointer" onclick="quickTrack('LB-2047')">LB-2047</span>,
+        <span style="color:var(--gold);font-weight:600;cursor:pointer" onclick="quickTrack('LB-2050')">LB-2050</span>,
+        <span style="color:var(--gold);font-weight:600;cursor:pointer" onclick="quickTrack('LB-2048')">LB-2048</span>
+      </div>
+    </div>
+
+    <!-- Not Found -->
+    <div id="notFound" style="display:none;max-width:500px;margin:0 auto;text-align:center;padding:2rem;background:var(--card);border-radius:var(--radius);border:1px solid var(--border)">
+      <div style="font-size:2.5rem;margin-bottom:1rem">🔍</div>
+      <h3 style="margin-bottom:0.5rem">Repair Not Found</h3>
+      <p style="color:var(--muted);font-size:0.9rem">We couldn't find a repair with that ID. Check the reference we gave you or <a href="repairs.html" style="color:var(--gold)">contact us</a>.</p>
+    </div>
+
+    <!-- Result Card -->
+    <div class="repair-result" id="repairResult">
+      <div class="result-header">
+        <div>
+          <div class="result-id">Repair ID: <strong id="rId"></strong></div>
+          <div class="result-device" id="rDevice"></div>
+        </div>
+        <div id="rStatusBadge" style="padding:0.35rem 1rem;border-radius:50px;font-size:0.82rem;font-weight:700"></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;font-size:0.88rem">
+        <div style="background:var(--card2);border-radius:10px;padding:1rem">
+          <div style="color:var(--muted);margin-bottom:0.3rem;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.06em">Repair Type</div>
+          <div id="rIssue" style="font-weight:600"></div>
+        </div>
+        <div style="background:var(--card2);border-radius:10px;padding:1rem">
+          <div style="color:var(--muted);margin-bottom:0.3rem;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.06em">Received On</div>
+          <div id="rReceived" style="font-weight:600"></div>
+        </div>
+        <div style="background:var(--card2);border-radius:10px;padding:1rem">
+          <div style="color:var(--muted);margin-bottom:0.3rem;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.06em">Technician</div>
+          <div id="rTech" style="font-weight:600"></div>
+        </div>
+        <div style="background:rgba(245,200,66,0.06);border:1px solid rgba(245,200,66,0.2);border-radius:10px;padding:1rem">
+          <div style="color:var(--muted);margin-bottom:0.3rem;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.06em">Estimated Ready</div>
+          <div id="rEta" style="font-weight:700;color:var(--gold)"></div>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div style="margin-bottom:1.5rem">
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--muted);margin-bottom:0.5rem">
+          <span>Progress</span><span id="rPercent"></span>
+        </div>
+        <div style="height:8px;background:var(--border);border-radius:4px;overflow:hidden">
+          <div id="rBar" style="height:100%;background:linear-gradient(90deg,var(--gold),var(--accent));border-radius:4px;transition:width 1s ease"></div>
+        </div>
+      </div>
+
+      <!-- Steps -->
+      <div class="progress-track" id="progressTrack" style="margin-bottom:1.5rem"></div>
+
+      <!-- Timeline Updates -->
+      <div style="margin-bottom:1.5rem">
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;margin-bottom:0.8rem">📋 Update Log</div>
+        <div id="updateLog"></div>
+      </div>
+
+      <!-- QR Code -->
+      <div style="text-align:center;border-top:1px solid var(--border);padding-top:1.5rem">
+        <div style="font-size:0.82rem;color:var(--muted);margin-bottom:0.8rem">Your repair QR code — show this at the store</div>
+        <div class="qr-box"><canvas id="qrCanvas"></canvas></div>
+        <div style="font-size:0.78rem;color:var(--muted)" id="qrLabel"></div>
+      </div>
+
+      <!-- CTA -->
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border)">
+        <a href="repairs.html" class="btn-outline">Book Another Repair</a>
+        <a href="shop.html" class="btn-outline">Shop Accessories</a>
+      </div>
+    </div>
+
+    <!-- All Active Repairs (Admin Preview) -->
+    <div style="margin-top:4rem">
+      <div class="section-label">Demo — Recent Repairs</div>
+      <h3 style="margin-bottom:1.5rem">Click any ID to track it</h3>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:0.88rem">
+          <thead>
+            <tr style="background:var(--card);text-align:left">
+              <th style="padding:0.8rem 1rem;border-bottom:1px solid var(--border);color:var(--gold)">ID</th>
+              <th style="padding:0.8rem 1rem;border-bottom:1px solid var(--border)">Device</th>
+              <th style="padding:0.8rem 1rem;border-bottom:1px solid var(--border)">Issue</th>
+              <th style="padding:0.8rem 1rem;border-bottom:1px solid var(--border)">Status</th>
+              <th style="padding:0.8rem 1rem;border-bottom:1px solid var(--border)">ETA</th>
+            </tr>
+          </thead>
+          <tbody id="repairTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo"><span class="logo-icon">◆</span><span>Luxury<em>Bby</em></span></div>
+        <p>Nigeria's most trusted phone repair and accessories store.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <a href="shop.html">Shop Accessories</a>
+        <a href="repairs.html">Book a Repair</a>
+        <a href="track.html">Track My Repair</a>
+        <a href="loyalty.html">Loyalty Program</a>
+      </div>
+      <div class="footer-links">
+        <h4>Repairs</h4>
+        <a href="repairs.html">Screen Replacement</a>
+        <a href="repairs.html">Battery Replacement</a>
+        <a href="repairs.html">Software Fix</a>
+      </div>
+      <div class="footer-contact">
+        <h4>Contact</h4>
+        <p>📍 [Store Address]</p>
+        <p>📞 [Phone Number]</p>
+        <p>🕐 Mon–Sat: 9am – 7pm</p>
+      </div>
+    </div>
+    <div class="footer-bottom"><p>© 2025 Luxury Bby. Built by Eyo Emmanuel Effiong.</p></div>
+  </div>
+</footer>
+
+<!-- QR Generator (simple canvas-based) -->
+<script>
+function drawQR(canvas, text) {
+  // Simple QR-like visual (placeholder grid pattern representing unique ID)
+  const ctx = canvas.getContext('2d');
+  const size = 144;
+  canvas.width = size; canvas.height = size;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = '#000000';
+
+  // Generate deterministic pattern from text
+  let hash = 0;
+  for (let c of text) hash = (hash * 31 + c.charCodeAt(0)) >>> 0;
+
+  const cells = 13; const cell = size / cells;
+  // Corner markers
+  function corner(x, y) {
+    ctx.fillRect(x*cell, y*cell, 7*cell, 7*cell);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect((x+1)*cell, (y+1)*cell, 5*cell, 5*cell);
+    ctx.fillStyle = '#000';
+    ctx.fillRect((x+2)*cell, (y+2)*cell, 3*cell, 3*cell);
+    ctx.fillStyle = '#000';
+  }
+  corner(0,0); corner(cells-7,0); corner(0,cells-7);
+
+  // Data cells (seeded random)
+  let seed = hash;
+  for (let r=0; r<cells; r++) {
+    for (let c2=0; c2<cells; c2++) {
+      if ((r<8&&c2<8)||(r<8&&c2>cells-8)||(r>cells-8&&c2<8)) continue;
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      if (seed % 2 === 0) { ctx.fillRect(c2*cell, r*cell, cell-0.5, cell-0.5); }
+    }
+  }
+}
+</script>
+
+<script src="app.js"></script>
+<script>
+const STEP_UPDATES = [
+  ["Received at store","Device logged in system","Assigned to technician"],
+  ["Diagnostic complete","Issue confirmed: ","Quote sent to customer"],
+  ["Repair started","Parts sourced","Work in progress"],
+  ["Repair complete","Quality check passed","Ready for pickup"]
+];
+
+function getStepStatus(steps) {
+  const done = steps.reduce((s,v)=>s+v,0);
+  if (done === 4) return { label:"✅ Ready for Pickup", bg:"rgba(0,212,170,0.12)", color:"var(--teal)" };
+  if (done === 3) return { label:"🔧 In Repair", bg:"rgba(245,200,66,0.1)", color:"var(--gold)" };
+  if (done === 2) return { label:"🔍 Diagnosed", bg:"rgba(255,107,53,0.1)", color:"var(--accent)" };
+  return { label:"📥 Received", bg:"rgba(255,255,255,0.05)", color:"var(--muted)" };
+}
+
+function allRepairs() {
+  const base = REPAIRS;
+  const saved = JSON.parse(localStorage.getItem('lb_repairs') || '[]');
+  return [...base, ...saved];
+}
+
+function quickTrack(id) {
+  document.getElementById('trackInput').value = id;
+  trackRepair();
+}
+
+function trackRepair() {
+  const q = document.getElementById('trackInput').value.trim().toUpperCase().replace('#','');
+  const repairs = allRepairs();
+  const rep = repairs.find(r => r.id === q || r.id === q.replace('LB-','') || ('LB-'+r.id) === q);
+
+  document.getElementById('notFound').style.display = 'none';
+  document.getElementById('repairResult').classList.remove('show');
+
+  if (!rep) {
+    document.getElementById('notFound').style.display = 'block';
+    document.getElementById('notFound').scrollIntoView({ behavior:'smooth', block:'center' });
+    return;
+  }
+
+  const done = rep.steps.reduce((s,v)=>s+v,0);
+  const pct = Math.round((done / 4) * 100);
+  const status = getStepStatus(rep.steps);
+
+  document.getElementById('rId').textContent = '#' + rep.id;
+  document.getElementById('rDevice').textContent = rep.device;
+  document.getElementById('rIssue').textContent = rep.issue;
+  document.getElementById('rReceived').textContent = rep.received;
+  document.getElementById('rTech').textContent = rep.tech;
+  document.getElementById('rEta').textContent = rep.eta;
+  document.getElementById('rPercent').textContent = pct + '%';
+
+  const badge = document.getElementById('rStatusBadge');
+  badge.textContent = status.label;
+  badge.style.background = status.bg;
+  badge.style.color = status.color;
+  badge.style.border = `1px solid ${status.color}`;
+
+  setTimeout(() => { document.getElementById('rBar').style.width = pct + '%'; }, 100);
+
+  // Steps
+  const track = document.getElementById('progressTrack');
+  track.innerHTML = '';
+  STEP_LABELS.forEach((label, i) => {
+    const isDone = rep.steps[i] === 1;
+    const isActive = !isDone && i > 0 && rep.steps[i-1] === 1;
+    const isFirst = i === 0 && !isDone;
+    const stepDone = isDone || (i === 0 && rep.steps[0]);
+
+    if (i > 0) {
+      const line = document.createElement('div');
+      line.className = 'prog-line' + (rep.steps[i-1] ? ' done' : '');
+      track.appendChild(line);
+    }
+    const step = document.createElement('div');
+    step.className = 'prog-step';
+    step.innerHTML = `
+      <div class="prog-dot ${isDone?'done':isActive?'active':''}">${isDone?'✓':STEP_ICONS[i]}</div>
+      <div class="prog-label">${label}</div>
+    `;
+    track.appendChild(step);
+  });
+
+  // Update log
+  const log = document.getElementById('updateLog');
+  const updates = [];
+  rep.steps.forEach((done, si) => {
+    if (done) {
+      STEP_UPDATES[si].forEach((msg, mi) => {
+        updates.push({ time: `Step ${si+1}`, msg: msg + (si===1&&mi===1?rep.issue:'') });
+      });
+    }
+  });
+  updates.reverse();
+  log.innerHTML = updates.slice(0,5).map(u => `
+    <div class="update-item">
+      <div class="update-dot"></div>
+      <div class="update-time">${u.time}</div>
+      <div class="update-msg">${u.msg}</div>
+    </div>
+  `).join('') || '<div style="color:var(--muted);font-size:0.88rem;padding:0.5rem 0">No updates yet.</div>';
+
+  // QR
+  const canvas = document.getElementById('qrCanvas');
+  drawQR(canvas, 'LUXURYBBY-' + rep.id + '-REPAIR');
+  document.getElementById('qrLabel').textContent = '#' + rep.id + ' — ' + rep.device;
+
+  document.getElementById('repairResult').classList.add('show');
+  document.getElementById('repairResult').scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+// Render table
+function renderTable() {
+  const repairs = allRepairs();
+  const tbody = document.getElementById('repairTable');
+  tbody.innerHTML = repairs.map(r => {
+    const status = getStepStatus(r.steps);
+    return `<tr style="border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.2s" 
+      onclick="quickTrack('${r.id}')" onmouseover="this.style.background='var(--card)'" onmouseout="this.style.background=''">
+      <td style="padding:0.8rem 1rem;color:var(--gold);font-weight:700;font-family:'Syne',sans-serif">#${r.id}</td>
+      <td style="padding:0.8rem 1rem">${r.device}</td>
+      <td style="padding:0.8rem 1rem;color:var(--muted)">${r.issue}</td>
+      <td style="padding:0.8rem 1rem"><span style="background:${status.bg};color:${status.color};padding:0.2rem 0.7rem;border-radius:50px;font-size:0.78rem;font-weight:600">${status.label}</span></td>
+      <td style="padding:0.8rem 1rem;color:var(--muted);font-size:0.85rem">${r.eta}</td>
+    </tr>`;
+  }).join('');
+}
+renderTable();
+
+// Auto-track from URL params
+const params = new URLSearchParams(window.location.search);
+if (params.get('id')) quickTrack(params.get('id'));
+
+// Enter key
+document.getElementById('trackInput').addEventListener('keydown', e => { if(e.key==='Enter') trackRepair(); });
+</script>
+</body>
+</html>
